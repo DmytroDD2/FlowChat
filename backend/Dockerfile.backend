@@ -1,0 +1,72 @@
+# Multi-stage Dockerfile for Python FastAPI backend
+# Stage 1: Build stage with all dependencies
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS builder
+
+# Install system dependencies for building packages
+RUN apk add --no-cache \
+    postgresql-dev \
+    gcc \
+    musl-dev \
+    libffi-dev \
+    file \
+    make
+
+# Create app directory
+WORKDIR /app
+
+# Copy dependency files
+COPY pyproject.toml uv.lock ./
+
+# Copy README.md (required by pyproject.toml)
+COPY README.md ./
+
+# Install dependencies
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen
+
+# Copy application code
+COPY . .
+
+# Stage 2: Runtime stage with minimal dependencies
+FROM python:3.13-alpine AS runtime
+
+# Install only runtime dependencies
+RUN apk add --no-cache \
+    postgresql-libs \
+    libpq
+
+# Create non-root user
+RUN addgroup -g 1001 -S appgroup && \
+    adduser -u 1001 -S appuser -G appgroup
+
+# Create app directory
+WORKDIR /app
+
+# Copy dependency files
+COPY --from=builder /app/pyproject.toml /app/uv.lock /app/README.md ./
+
+# Install dependencies directly in the container
+RUN pip install --no-cache-dir -e .
+
+# Copy application code
+COPY --from=builder /app/app /app/app
+COPY --from=builder /app/alembic /app/alembic
+COPY --from=builder /app/alembic.ini /app/alembic.ini
+
+# Create upload directories and set permissions
+RUN mkdir -p uploads thumbnails && \
+    chown -R appuser:appgroup /app
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+# Switch to non-root user
+USER appuser
+
+# Expose port
+EXPOSE 8000
+
+# Default command (can be overridden in docker-compose)
+CMD ["sh", "-c", "/app/.venv/bin/alembic upgrade head && /app/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]

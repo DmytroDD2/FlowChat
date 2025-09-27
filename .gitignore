@@ -1,0 +1,63 @@
+# Project-wide gitignore for FlowChat
+
+# Markdown files (except README.md)
+*.md
+!README.md
+
+# Cursor IDE files
+.cursorrules
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Vite
+.vite/
+vite.config.ts.timestamp-*
+vite.config.js.timestamp-*
+
+# Node modules and Bun
+node_modules/
+bun.lockb
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# uv (Python package manager)
+.venv/
+uv.lock
+
+# Test runner scripts
+run_stage7_tests.py

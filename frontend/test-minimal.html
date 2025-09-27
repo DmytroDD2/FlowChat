@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minimal Test</title>
+</head>
+<body>
+    <div id="result"></div>
+    <script type="module">
+        try {
+            console.log('Testing import...');
+            const { AuthResponse } = await import('./src/types/authentication.ts');
+            console.log('SUCCESS: AuthResponse imported:', AuthResponse);
+            document.getElementById('result').innerHTML = 'SUCCESS: AuthResponse imported';
+        } catch (error) {
+            console.error('FAILED:', error);
+            document.getElementById('result').innerHTML = 'FAILED: ' + error.message;
+        }
+    </script>
+</body>
+</html>
+
